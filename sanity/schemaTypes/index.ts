@@ -1,6 +1,8 @@
 import { type SchemaTypeDefinition } from "sanity";
 import { siteSettings } from "./siteSettings";
+import { mall } from "./mall";
+import { store } from "./store";
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [siteSettings],
+  types: [siteSettings, mall, store],
 };
