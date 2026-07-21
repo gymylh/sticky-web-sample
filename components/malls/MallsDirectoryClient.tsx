@@ -9,6 +9,13 @@ export type MallsDirectoryClientProps = {
   malls: Mall[];
 };
 
+function canonicalQuery(queryString: string) {
+  return Array.from(new URLSearchParams(queryString).entries())
+    .map(([key, value]) => `${key}=${value}`)
+    .sort()
+    .join("&");
+}
+
 export function MallsDirectoryClient({ malls }: MallsDirectoryClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -21,10 +28,13 @@ export function MallsDirectoryClient({ malls }: MallsDirectoryClientProps) {
     if (query) params.set("q", query);
     if (region) params.set("region", region);
     const queryString = params.toString();
+    if (canonicalQuery(queryString) === canonicalQuery(searchParams.toString())) {
+      return;
+    }
     router.push(queryString ? `/malls?${queryString}` : "/malls", {
       scroll: false,
     });
-  }, [query, region, router]);
+  }, [query, region, router, searchParams]);
 
   const regions = useMemo(
     () => Array.from(new Set(malls.map((mall) => mall.region))).sort(),
