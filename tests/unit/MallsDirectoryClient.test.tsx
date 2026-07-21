@@ -84,4 +84,14 @@ describe("MallsDirectoryClient", () => {
     render(<MallsDirectoryClient malls={[]} />);
     expect(screen.getByTestId("malls-empty-state")).toBeInTheDocument();
   });
+
+  it("reads initial filters from the URL", () => {
+    mockSearch = "region=Quezon+City";
+    render(<MallsDirectoryClient malls={MALLS} />);
+    expect(screen.getByText("TriNoma")).toBeInTheDocument();
+    expect(screen.queryByText("Glorietta")).not.toBeInTheDocument();
+    // Regression guard: when the computed filter state already matches the
+    // current URL, the sync effect must not issue a redundant router.push.
+    expect(pushMock).not.toHaveBeenCalled();
+  });
 });

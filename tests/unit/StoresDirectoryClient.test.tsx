@@ -100,5 +100,8 @@ describe("StoresDirectoryClient", () => {
     render(<StoresDirectoryClient stores={STORES} malls={MALLS} />);
     expect(screen.getByText("Starbucks")).toBeInTheDocument();
     expect(screen.queryByText("Rustan's")).not.toBeInTheDocument();
+    // Regression guard: when the computed filter state already matches the
+    // current URL, the sync effect must not issue a redundant router.push.
+    expect(pushMock).not.toHaveBeenCalled();
   });
 });
