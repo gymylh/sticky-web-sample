@@ -1,7 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { MALLS_SEED, STORES_SEED } from "@/scripts/seed-data";
 
-const VALID_CATEGORIES = ["Dining", "Retail", "Services", "Entertainment"];
+const VALID_CATEGORIES = [
+  "Dining",
+  "Retail",
+  "Services",
+  "Entertainment",
+] as const;
 
 describe("seed data", () => {
   it("defines exactly 5 malls with unique slugs", () => {
