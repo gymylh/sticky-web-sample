@@ -34,3 +34,69 @@ const DEFAULT_SITE_SETTINGS: SiteSettings = {
 export async function getSiteSettings(): Promise<SiteSettings> {
   return safeFetch<SiteSettings>(SITE_SETTINGS_QUERY, {}, DEFAULT_SITE_SETTINGS);
 }
+
+export type PortableTextBlock = {
+  _type: string;
+  _key?: string;
+  children?: { text: string; _key?: string }[];
+};
+
+export type Mall = {
+  _id: string;
+  name: string;
+  slug: string;
+  location: string;
+  region: string;
+  weekdayHours: string;
+  weekendHours: string;
+  parkingSummary: PortableTextBlock[];
+  geoCoordinates: { lat: number; lng: number } | null;
+  heroImageUrl: string | null;
+};
+
+export type Store = {
+  _id: string;
+  name: string;
+  category: string;
+  mallName: string;
+  mallSlug: string;
+  floorLocation: string | null;
+};
+
+const MALL_PROJECTION = `{
+  "_id": _id,
+  name,
+  "slug": slug.current,
+  location,
+  region,
+  weekdayHours,
+  weekendHours,
+  parkingSummary,
+  "geoCoordinates": geoCoordinates{lat, lng},
+  "heroImageUrl": heroImage.asset->url
+}`;
+
+const GET_MALLS_QUERY = `*[_type == "mall" && status == "Published"] | order(name asc) ${MALL_PROJECTION}`;
+
+const GET_MALL_BY_SLUG_QUERY = `*[_type == "mall" && status == "Published" && slug.current == $slug][0] ${MALL_PROJECTION}`;
+
+const GET_STORES_QUERY = `*[_type == "store" && status == "Published"] | order(name asc) {
+  _id,
+  name,
+  category,
+  "mallName": mall->name,
+  "mallSlug": mall->slug.current,
+  floorLocation
+}`;
+
+export async function getMalls(): Promise<Mall[]> {
+  return safeFetch<Mall[]>(GET_MALLS_QUERY, {}, []);
+}
+
+export async function getMallBySlug(slug: string): Promise<Mall | null> {
+  return safeFetch<Mall | null>(GET_MALL_BY_SLUG_QUERY, { slug }, null);
+}
+
+export async function getStores(): Promise<Store[]> {
+  return safeFetch<Store[]>(GET_STORES_QUERY, {}, []);
+}
