@@ -13,7 +13,9 @@ test("malls directory lists malls and links to a mall page", async ({
 
   await page.getByRole("link", { name: /Glorietta/ }).click();
   await expect(page).toHaveURL(/\/malls\/glorietta$/);
-  await expect(page.getByRole("heading", { name: "Glorietta" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Glorietta", exact: true })
+  ).toBeVisible();
 });
 
 test("stores directory filters by category and updates the URL", async ({
