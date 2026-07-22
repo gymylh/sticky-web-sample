@@ -1,6 +1,7 @@
 import { getArticles } from "@/sanity/lib/queries";
 import { ArticleCard } from "@/components/articles/ArticleCard";
 import { renderPlainText } from "@/components/shared/PortableText";
+import { toJsonLdScript } from "@/components/shared/jsonLd";
 import Link from "next/link";
 
 export default async function ArticlesPage() {
@@ -33,7 +34,7 @@ export default async function ArticlesPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionPageJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLdScript(collectionPageJsonLd) }}
       />
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h1 className="text-2xl font-semibold">Articles</h1>

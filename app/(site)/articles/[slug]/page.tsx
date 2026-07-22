@@ -5,6 +5,7 @@ import {
   getRelatedArticles,
 } from "@/sanity/lib/queries";
 import { renderPlainText } from "@/components/shared/PortableText";
+import { toJsonLdScript } from "@/components/shared/jsonLd";
 import { ArticleBody } from "@/components/articles/ArticleBody";
 import { RelatedGuides } from "@/components/articles/RelatedGuides";
 import Link from "next/link";
@@ -48,7 +49,7 @@ export default async function ArticleDetailPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLdScript(articleJsonLd) }}
       />
       <article className="mx-auto max-w-3xl px-4 py-12">
         <Link href="/articles" className="text-sm underline">

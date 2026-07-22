@@ -13,6 +13,9 @@ test("articles hub lists articles and links to article detail with related guide
     })
   ).toBeVisible();
 
+  // Assumes "Where Can I Park at Glorietta?" is not the most-recently-published
+  // (featured) article — if seed data changes so it becomes featured, this
+  // locator needs updating since the featured article isn't inside an <li>.
   const parkingCard = page
     .getByRole("listitem")
     .filter({ hasText: "Where Can I Park at Glorietta?" });

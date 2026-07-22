@@ -168,7 +168,18 @@ const SEARCH_STORES_QUERY = `*[_type == "store" && status == "Published" && (nam
   floorLocation
 }`;
 
-const SEARCH_ARTICLES_QUERY = `*[_type == "article" && status == "Published" && (title match $q || count(categoryTags[@ match $q]) > 0)] ${ARTICLE_PROJECTION}`;
+const SEARCH_ARTICLES_QUERY = `*[_type == "article" && status == "Published" && (title match $q || pt::text(shortAnswer) match $q || count(categoryTags[@ match $q]) > 0)] ${ARTICLE_PROJECTION}`;
+
+// Flattens Portable Text blocks to plain text for ranking purposes. This
+// mirrors `renderPlainText` in `components/shared/PortableText.tsx`, but is
+// re-implemented here rather than imported to keep this data-layer module
+// from depending on the component layer.
+function flattenPortableText(blocks: PortableTextBlock[] | null | undefined): string {
+  if (!blocks || blocks.length === 0) return "";
+  return blocks
+    .map((block) => (block.children ?? []).map((child) => child.text).join(""))
+    .join("\n\n");
+}
 
 function rankByFields(primary: string, secondary: string[], query: string): number {
   const normalizedQuery = query.trim().toLowerCase();
@@ -216,7 +227,12 @@ export async function getSearchResults(query: string): Promise<SearchResults> {
     ),
     articles: rankAndCap(
       articles,
-      (article) => rankByFields(article.title, article.categoryTags, trimmed),
+      (article) =>
+        rankByFields(
+          article.title,
+          [...article.categoryTags, flattenPortableText(article.shortAnswer)],
+          trimmed
+        ),
       SEARCH_RESULT_LIMIT
     ),
   };

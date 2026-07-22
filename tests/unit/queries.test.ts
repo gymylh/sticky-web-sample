@@ -165,6 +165,45 @@ describe("getSearchResults", () => {
     expect(results.malls).toHaveLength(5);
   });
 
+  it("queries articles by shortAnswer content via pt::text, in addition to title/categoryTags", async () => {
+    fetchMock.mockResolvedValueOnce([]); // malls
+    fetchMock.mockResolvedValueOnce([]); // stores
+    fetchMock.mockResolvedValueOnce([]); // articles
+
+    await getSearchResults("rooftop");
+
+    const articlesQuery = fetchMock.mock.calls[2][0] as string;
+    expect(articlesQuery).toContain("pt::text(shortAnswer) match $q");
+  });
+
+  it("ranks an article matching only via shortAnswer above one matching nowhere", async () => {
+    // Neither article's title or categoryTags contain "rooftop" — only
+    // noMatch's shortAnswer is silent on it, while shortAnswerMatch's
+    // shortAnswer mentions it. Listed with the non-matching article first,
+    // so without shortAnswer factored into ranking both would tie and the
+    // stable sort would leave this order unchanged.
+    const noMatch = {
+      _id: "b1",
+      title: "How to Plan a Mall Visit with Kids",
+      categoryTags: ["General Guide"],
+      shortAnswer: [{ _type: "block", children: [{ text: "Bring snacks and plan for stroller access." }] }],
+    };
+    const shortAnswerMatch = {
+      _id: "a1",
+      title: "Where Can I Park at Glorietta?",
+      categoryTags: ["Parking & Access"],
+      shortAnswer: [
+        { _type: "block", children: [{ text: "Basement and rooftop parking, PHP 40 for the first 3 hours." }] },
+      ],
+    };
+    fetchMock.mockResolvedValueOnce([]); // malls
+    fetchMock.mockResolvedValueOnce([]); // stores
+    fetchMock.mockResolvedValueOnce([noMatch, shortAnswerMatch]); // articles
+
+    const results = await getSearchResults("rooftop");
+    expect(results.articles.map((a) => a._id)).toEqual(["a1", "b1"]);
+  });
+
   it("groups malls, stores, and articles from the three parallel queries", async () => {
     fetchMock.mockResolvedValueOnce([{ _id: "m1", name: "Glorietta", location: "Makati City" }]);
     fetchMock.mockResolvedValueOnce([{ _id: "s1", name: "Rustan's", category: "Retail" }]);
