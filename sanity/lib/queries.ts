@@ -100,3 +100,51 @@ export async function getMallBySlug(slug: string): Promise<Mall | null> {
 export async function getStores(): Promise<Store[]> {
   return safeFetch<Store[]>(GET_STORES_QUERY, {}, []);
 }
+
+export type Article = {
+  _id: string;
+  title: string;
+  slug: string;
+  shortAnswer: PortableTextBlock[];
+  body: PortableTextBlock[];
+  categoryTags: string[];
+  relatedMalls: { slug: string; name: string }[];
+  publishedAt: string;
+};
+
+const ARTICLE_PROJECTION = `{
+  "_id": _id,
+  title,
+  "slug": slug.current,
+  shortAnswer,
+  body,
+  categoryTags,
+  "relatedMalls": relatedMalls[]->{ "slug": slug.current, name },
+  publishedAt
+}`;
+
+const GET_ARTICLES_QUERY = `*[_type == "article" && status == "Published"] | order(publishedAt desc) ${ARTICLE_PROJECTION}`;
+
+const GET_ARTICLE_BY_SLUG_QUERY = `*[_type == "article" && status == "Published" && slug.current == $slug][0] ${ARTICLE_PROJECTION}`;
+
+export async function getArticles(): Promise<Article[]> {
+  return safeFetch<Article[]>(GET_ARTICLES_QUERY, {}, []);
+}
+
+export async function getArticleBySlug(slug: string): Promise<Article | null> {
+  return safeFetch<Article | null>(GET_ARTICLE_BY_SLUG_QUERY, { slug }, null);
+}
+
+export function getRelatedArticles(
+  article: Pick<Article, "_id" | "categoryTags">,
+  all: Article[],
+  limit = 3
+): Article[] {
+  const others = all.filter((candidate) => candidate._id !== article._id);
+  const tagSet = new Set(article.categoryTags);
+  const shareTag = others.filter((candidate) =>
+    candidate.categoryTags.some((tag) => tagSet.has(tag))
+  );
+  const rest = others.filter((candidate) => !shareTag.includes(candidate));
+  return [...shareTag, ...rest].slice(0, limit);
+}
