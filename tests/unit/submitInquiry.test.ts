@@ -121,4 +121,27 @@ describe("submitInquiry", () => {
       errors: { _form: "Something went wrong. Please try again." },
     });
   });
+
+  it("does not propagate SmartSheet rejections to submitInquiry's result", async () => {
+    getFormRoutingMock.mockResolvedValue(null);
+    logSubmissionMock.mockResolvedValue(undefined);
+    // Mock submitToSmartSheet to return a rejected promise with a no-op catch handler
+    // to prevent unhandled rejection warnings (since it's fire-and-forget)
+    submitToSmartSheetMock.mockImplementation(() => {
+      const promise = Promise.reject(new Error("smartsheet down"));
+      promise.catch(() => {}); // suppress unhandled rejection warning
+      return promise;
+    });
+    const formData = makeFormData({ fullName: "Jane Doe", email: "jane@example.com" });
+
+    const result = await submitInquiry({
+      formType: "Careers",
+      fields: FIELDS,
+      formData,
+      useSmartSheet: true,
+    });
+
+    expect(result).toEqual({ success: true });
+    expect(submitToSmartSheetMock).toHaveBeenCalledTimes(1);
+  });
 });
