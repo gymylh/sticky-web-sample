@@ -41,6 +41,9 @@ export type PortableTextBlock = {
   children?: { text: string; _key?: string }[];
 };
 
+export type ParkingEntryPoint = { name: string; direction: string | null };
+export type ParkingZone = { name: string; description: string };
+
 export type Mall = {
   _id: string;
   name: string;
@@ -52,6 +55,14 @@ export type Mall = {
   parkingSummary: PortableTextBlock[];
   geoCoordinates: { lat: number; lng: number } | null;
   heroImageUrl: string | null;
+  parkingEntrances: ParkingEntryPoint[] | null;
+  parkingExits: ParkingEntryPoint[] | null;
+  parkingZones: ParkingZone[] | null;
+  parkingNotes: string[] | null;
+  byTrain: PortableTextBlock[] | null;
+  byBus: PortableTextBlock[] | null;
+  rideHailing: PortableTextBlock[] | null;
+  mainAccessPoints: string[] | null;
 };
 
 export type Store = {
@@ -73,7 +84,15 @@ const MALL_PROJECTION = `{
   weekendHours,
   parkingSummary,
   "geoCoordinates": geoCoordinates{lat, lng},
-  "heroImageUrl": heroImage.asset->url
+  "heroImageUrl": heroImage.asset->url,
+  parkingEntrances,
+  parkingExits,
+  parkingZones,
+  parkingNotes,
+  byTrain,
+  byBus,
+  rideHailing,
+  mainAccessPoints
 }`;
 
 const GET_MALLS_QUERY = `*[_type == "mall" && status == "Published"] | order(name asc) ${MALL_PROJECTION}`;

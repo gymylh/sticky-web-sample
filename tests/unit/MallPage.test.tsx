@@ -38,6 +38,14 @@ const GLORIETTA: Mall = {
   ],
   geoCoordinates: { lat: 14.5514, lng: 121.0244 },
   heroImageUrl: null,
+  parkingEntrances: null,
+  parkingExits: null,
+  parkingZones: null,
+  parkingNotes: null,
+  byTrain: null,
+  byBus: null,
+  rideHailing: null,
+  mainAccessPoints: null,
 };
 
 const STORES: Store[] = [
