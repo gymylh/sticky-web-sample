@@ -49,7 +49,7 @@ export function ParkingSections({ mall }: ParkingSectionsProps) {
           <ul className="mt-2 space-y-1">
             {mall.parkingZones.map((zone, i) => (
               <li key={i}>
-                <span className="font-medium">{zone.name}</span> —{zone.description}
+                <span className="font-medium">{zone.name}</span> — {zone.description}
               </li>
             ))}
           </ul>
