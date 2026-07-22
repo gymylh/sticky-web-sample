@@ -3,7 +3,9 @@ import { siteSettings } from "./siteSettings";
 import { mall } from "./mall";
 import { store } from "./store";
 import { article } from "./article";
+import { event } from "./event";
+import { faq } from "./faq";
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [siteSettings, mall, store, article],
+  types: [siteSettings, mall, store, article, event, faq],
 };
