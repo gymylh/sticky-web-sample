@@ -1,3 +1,5 @@
+import { SuggestionChips } from "@/components/search/SuggestionChips";
+
 export function Hero() {
   return (
     <section className="bg-slate-900 px-4 py-24 text-center text-white">
@@ -29,23 +31,9 @@ export function Hero() {
         </button>
       </form>
 
-      <div className="mx-auto mt-4 flex max-w-xl flex-wrap justify-center gap-2">
-        {SUGGESTION_CHIPS.map((chip) => (
-          <a
-            key={chip}
-            href={`/search?q=${encodeURIComponent(chip)}`}
-            className="rounded-full border border-white/40 px-3 py-1 text-sm"
-          >
-            {chip}
-          </a>
-        ))}
+      <div className="mx-auto mt-4 max-w-xl">
+        <SuggestionChips variant="dark" />
       </div>
     </section>
   );
 }
-
-const SUGGESTION_CHIPS = [
-  "What time do the malls open?",
-  "Where can I park at Glorietta?",
-  "What events are happening this weekend?",
-];
