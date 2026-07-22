@@ -43,4 +43,12 @@ describe("MallSwitcher", () => {
     });
     expect(pushMock).toHaveBeenCalledWith("/malls/trinoma");
   });
+
+  it("navigates using a custom basePath when provided", () => {
+    render(<MallSwitcher malls={MALLS} currentSlug="glorietta" basePath="/faqs" />);
+    fireEvent.change(screen.getByLabelText("Switch mall"), {
+      target: { value: "trinoma" },
+    });
+    expect(pushMock).toHaveBeenCalledWith("/faqs/trinoma");
+  });
 });

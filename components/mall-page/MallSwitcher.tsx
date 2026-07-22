@@ -6,9 +6,14 @@ import type { Mall } from "@/sanity/lib/queries";
 export type MallSwitcherProps = {
   malls: Pick<Mall, "slug" | "name">[];
   currentSlug: string;
+  basePath?: string;
 };
 
-export function MallSwitcher({ malls, currentSlug }: MallSwitcherProps) {
+export function MallSwitcher({
+  malls,
+  currentSlug,
+  basePath = "/malls",
+}: MallSwitcherProps) {
   const router = useRouter();
 
   return (
@@ -17,7 +22,7 @@ export function MallSwitcher({ malls, currentSlug }: MallSwitcherProps) {
       <select
         aria-label="Switch mall"
         value={currentSlug}
-        onChange={(event) => router.push(`/malls/${event.target.value}`)}
+        onChange={(event) => router.push(`${basePath}/${event.target.value}`)}
         className="rounded border border-slate-300 px-2 py-1"
       >
         {malls.map((mall) => (
