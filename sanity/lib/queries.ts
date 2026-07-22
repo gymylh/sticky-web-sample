@@ -148,3 +148,76 @@ export function getRelatedArticles(
   const rest = others.filter((candidate) => !shareTag.includes(candidate));
   return [...shareTag, ...rest].slice(0, limit);
 }
+
+export type SearchResults = {
+  malls: Mall[];
+  stores: Store[];
+  articles: Article[];
+};
+
+const SEARCH_RESULT_LIMIT = 5;
+
+const SEARCH_MALLS_QUERY = `*[_type == "mall" && status == "Published" && (name match $q || location match $q)] ${MALL_PROJECTION}`;
+
+const SEARCH_STORES_QUERY = `*[_type == "store" && status == "Published" && (name match $q || category match $q)] {
+  _id,
+  name,
+  category,
+  "mallName": mall->name,
+  "mallSlug": mall->slug.current,
+  floorLocation
+}`;
+
+const SEARCH_ARTICLES_QUERY = `*[_type == "article" && status == "Published" && (title match $q || count(categoryTags[@ match $q]) > 0)] ${ARTICLE_PROJECTION}`;
+
+function rankByFields(primary: string, secondary: string[], query: string): number {
+  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedPrimary = primary.toLowerCase();
+
+  if (normalizedPrimary === normalizedQuery || normalizedPrimary.startsWith(normalizedQuery)) {
+    return 0;
+  }
+  if (normalizedPrimary.includes(normalizedQuery)) {
+    return 1;
+  }
+  if (secondary.some((field) => field.toLowerCase().includes(normalizedQuery))) {
+    return 2;
+  }
+  return 3;
+}
+
+function rankAndCap<T>(items: T[], rank: (item: T) => number, limit: number): T[] {
+  return [...items].sort((a, b) => rank(a) - rank(b)).slice(0, limit);
+}
+
+export async function getSearchResults(query: string): Promise<SearchResults> {
+  const trimmed = query.trim();
+  if (!trimmed) {
+    return { malls: [], stores: [], articles: [] };
+  }
+
+  const wildcard = `*${trimmed}*`;
+  const [malls, stores, articles] = await Promise.all([
+    safeFetch<Mall[]>(SEARCH_MALLS_QUERY, { q: wildcard }, []),
+    safeFetch<Store[]>(SEARCH_STORES_QUERY, { q: wildcard }, []),
+    safeFetch<Article[]>(SEARCH_ARTICLES_QUERY, { q: wildcard }, []),
+  ]);
+
+  return {
+    malls: rankAndCap(
+      malls,
+      (mall) => rankByFields(mall.name, [mall.location], trimmed),
+      SEARCH_RESULT_LIMIT
+    ),
+    stores: rankAndCap(
+      stores,
+      (store) => rankByFields(store.name, [store.category], trimmed),
+      SEARCH_RESULT_LIMIT
+    ),
+    articles: rankAndCap(
+      articles,
+      (article) => rankByFields(article.title, article.categoryTags, trimmed),
+      SEARCH_RESULT_LIMIT
+    ),
+  };
+}

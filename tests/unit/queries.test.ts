@@ -12,6 +12,7 @@ import {
   getArticles,
   getArticleBySlug,
   getRelatedArticles,
+  getSearchResults,
   type Article,
 } from "@/sanity/lib/queries";
 
@@ -125,5 +126,53 @@ describe("getRelatedArticles", () => {
     );
     const related = getRelatedArticles(current, [current, ...others], 3);
     expect(related).toHaveLength(3);
+  });
+});
+
+describe("getSearchResults", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+  });
+
+  it("returns empty groups for a blank query without fetching", async () => {
+    const results = await getSearchResults("   ");
+    expect(results).toEqual({ malls: [], stores: [], articles: [] });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("ranks a prefix match above a substring match within a group", async () => {
+    const substringMatch = { _id: "1", name: "Ayala Malls Glorietta Wing", location: "Makati City" };
+    const prefixMatch = { _id: "2", name: "Glorietta", location: "Makati City" };
+    fetchMock.mockResolvedValueOnce([substringMatch, prefixMatch]); // malls
+    fetchMock.mockResolvedValueOnce([]); // stores
+    fetchMock.mockResolvedValueOnce([]); // articles
+
+    const results = await getSearchResults("Glorietta");
+    expect(results.malls.map((m) => m._id)).toEqual(["2", "1"]);
+  });
+
+  it("caps each group at 5 results", async () => {
+    const manyMalls = Array.from({ length: 8 }, (_, i) => ({
+      _id: `${i}`,
+      name: `Mall ${i}`,
+      location: "Somewhere",
+    }));
+    fetchMock.mockResolvedValueOnce(manyMalls);
+    fetchMock.mockResolvedValueOnce([]);
+    fetchMock.mockResolvedValueOnce([]);
+
+    const results = await getSearchResults("Mall");
+    expect(results.malls).toHaveLength(5);
+  });
+
+  it("groups malls, stores, and articles from the three parallel queries", async () => {
+    fetchMock.mockResolvedValueOnce([{ _id: "m1", name: "Glorietta", location: "Makati City" }]);
+    fetchMock.mockResolvedValueOnce([{ _id: "s1", name: "Rustan's", category: "Retail" }]);
+    fetchMock.mockResolvedValueOnce([{ _id: "a1", title: "Where Can I Park at Glorietta?", categoryTags: [] }]);
+
+    const results = await getSearchResults("Glorietta");
+    expect(results.malls).toHaveLength(1);
+    expect(results.stores).toHaveLength(1);
+    expect(results.articles).toHaveLength(1);
   });
 });
