@@ -34,12 +34,18 @@ describe("InquiryForm", () => {
     expect(honeypot).toHaveAttribute("aria-hidden", "true");
   });
 
+  function fillRequiredFields() {
+    fireEvent.change(screen.getByLabelText("Full name *"), { target: { value: "Jane Doe" } });
+    fireEvent.change(screen.getByLabelText("Email *"), { target: { value: "jane@example.com" } });
+  }
+
   it("shows the confirmation message after a successful submit", async () => {
     const action = vi.fn().mockResolvedValue({ success: true });
     render(
       <InquiryForm fields={FIELDS} action={action} confirmationMessage="Thanks, we have your details." />
     );
 
+    fillRequiredFields();
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 
     expect(await screen.findByTestId("inquiry-success")).toHaveTextContent(
@@ -54,6 +60,7 @@ describe("InquiryForm", () => {
     });
     render(<InquiryForm fields={FIELDS} action={action} confirmationMessage="Thanks." />);
 
+    fillRequiredFields();
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 
     expect(await screen.findByText("Enter a valid email address.")).toBeInTheDocument();
@@ -67,6 +74,7 @@ describe("InquiryForm", () => {
     });
     render(<InquiryForm fields={FIELDS} action={action} confirmationMessage="Thanks." />);
 
+    fillRequiredFields();
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 
     expect(

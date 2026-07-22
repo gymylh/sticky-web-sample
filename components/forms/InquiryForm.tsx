@@ -26,7 +26,7 @@ export function InquiryForm({ fields, action, confirmationMessage }: InquiryForm
   const errors = state && !state.success ? state.errors : {};
 
   return (
-    <form action={formAction} noValidate className="mt-6 space-y-4">
+    <form action={formAction} className="mt-6 space-y-4">
       {errors._form && (
         <p role="alert" className="text-sm text-red-600">
           {errors._form}
