@@ -113,3 +113,115 @@ export const STORES_SEED: StoreSeed[] = [
   { name: "LBC Express", category: "Services", mallSlug: "ayala-malls-manila-bay", floorLocation: "Level 1" },
   { name: "Ayala Cinemas Manila Bay", category: "Entertainment", mallSlug: "ayala-malls-manila-bay", floorLocation: "Level 3" },
 ];
+
+export type ArticleCategoryTag =
+  | "Parking & Access"
+  | "Getting Here"
+  | "Hours & Visiting"
+  | "Events & Promos"
+  | "Shopping & Dining"
+  | "General Guide";
+
+export type ArticleSeed = {
+  slug: string;
+  title: string;
+  shortAnswer: string;
+  body: string[];
+  categoryTags: ArticleCategoryTag[];
+  relatedMallSlug: string | null;
+  publishedAt: string;
+};
+
+export const ARTICLES_SEED: ArticleSeed[] = [
+  {
+    slug: "parking-at-glorietta",
+    title: "Where Can I Park at Glorietta?",
+    shortAnswer:
+      "Glorietta offers basement and rooftop parking across its wings, at PHP 40 for the first 3 hours.",
+    body: [
+      "Glorietta's parking is spread across the basement levels and a rooftop deck, connected to every wing by covered walkways.",
+      "Rates start at PHP 40 for the first 3 hours, with an hourly rate after that. Validation is available at select stores.",
+    ],
+    categoryTags: ["Parking & Access"],
+    relatedMallSlug: "glorietta",
+    publishedAt: "2026-07-15T09:00:00Z",
+  },
+  {
+    slug: "hours-ayala-malls-manila-bay",
+    title: "What Time Does Ayala Malls Manila Bay Open?",
+    shortAnswer:
+      "Ayala Malls Manila Bay is open 10:00 AM to 9:00 PM on weekdays, and until 10:00 PM on weekends.",
+    body: [
+      "Store hours at Ayala Malls Manila Bay run from 10:00 AM to 9:00 PM Monday through Friday.",
+      "On weekends, most stores stay open an extra hour, closing at 10:00 PM.",
+    ],
+    categoryTags: ["Hours & Visiting"],
+    relatedMallSlug: "ayala-malls-manila-bay",
+    publishedAt: "2026-07-16T09:00:00Z",
+  },
+  {
+    slug: "getting-to-trinoma",
+    title: "Getting to TriNoma by Train and Bus",
+    shortAnswer:
+      "TriNoma is directly connected to the MRT North Avenue Station, with several bus routes stopping at its main entrance.",
+    body: [
+      "TriNoma sits right beside MRT North Avenue Station, with a covered walkway linking the station to the mall's ground floor.",
+      "Several city bus routes along EDSA also stop directly in front of the mall's main entrance.",
+    ],
+    categoryTags: ["Getting Here"],
+    relatedMallSlug: "trinoma",
+    publishedAt: "2026-07-17T09:00:00Z",
+  },
+  {
+    slug: "parking-at-up-town-center",
+    title: "Parking Guide for UP Town Center Visitors",
+    shortAnswer:
+      "UP Town Center has open-air and covered parking at PHP 30 for the first 3 hours, with entrances off Katipunan Avenue.",
+    body: [
+      "UP Town Center offers a mix of open-air and covered parking, with entrances accessible from Katipunan Avenue.",
+      "Rates start at PHP 30 for the first 3 hours. The lot tends to fill up quickly on weekends, so early arrival is recommended.",
+    ],
+    categoryTags: ["Parking & Access", "Getting Here"],
+    relatedMallSlug: "up-town-center",
+    publishedAt: "2026-07-18T09:00:00Z",
+  },
+  {
+    slug: "greenbelt-hours-and-holidays",
+    title: "Greenbelt Hours and Holiday Schedule",
+    shortAnswer:
+      "Greenbelt is open 10:00 AM to 9:00 PM on weekdays and until 10:00 PM on weekends, with extended hours on select holidays.",
+    body: [
+      "Greenbelt's regular hours run from 10:00 AM to 9:00 PM on weekdays, extending to 10:00 PM on weekends.",
+      "During major holidays, individual stores may extend their hours further — check with specific tenants for holiday schedules.",
+    ],
+    categoryTags: ["Hours & Visiting"],
+    relatedMallSlug: "greenbelt",
+    publishedAt: "2026-07-19T09:00:00Z",
+  },
+  {
+    slug: "plan-visit-with-kids",
+    title: "How to Plan a Mall Visit with Kids",
+    shortAnswer:
+      "Bring snacks, plan around nap times, and check ahead for stroller-friendly entrances and nursing rooms.",
+    body: [
+      "A smooth mall visit with kids starts with timing — plan around nap schedules and bring snacks for the ride.",
+      "Most Ayala Malls locations have stroller-friendly entrances and nursing rooms; check the mall's Quick Facts before you go.",
+    ],
+    categoryTags: ["General Guide", "Events & Promos"],
+    relatedMallSlug: null,
+    publishedAt: "2026-07-20T09:00:00Z",
+  },
+  {
+    slug: "dining-shopping-deals",
+    title: "A Guide to Dining and Shopping Deals at Ayala Malls",
+    shortAnswer:
+      "Ayala Malls rotates dining and retail promotions seasonally — check each mall's page for what's currently running.",
+    body: [
+      "Dining and retail promotions across Ayala Malls change seasonally, from holiday markdowns to restaurant tasting menus.",
+      "The best way to catch a current deal is to check the specific mall's page, since promotions vary by location.",
+    ],
+    categoryTags: ["Shopping & Dining", "General Guide"],
+    relatedMallSlug: null,
+    publishedAt: "2026-07-21T09:00:00Z",
+  },
+];
