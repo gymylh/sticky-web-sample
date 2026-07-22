@@ -2,7 +2,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { createClient } from "@sanity/client";
-import { MALLS_SEED, STORES_SEED, ARTICLES_SEED } from "./seed-data";
+import { MALLS_SEED, STORES_SEED, ARTICLES_SEED, FAQS_SEED, EVENTS_SEED } from "./seed-data";
 
 function loadEnvLocal() {
   const envPath = resolve(process.cwd(), ".env.local");
@@ -75,6 +75,47 @@ async function seed() {
         lat: mall.geoCoordinates.lat,
         lng: mall.geoCoordinates.lng,
       },
+      parkingEntrances: mall.parkingEntrances.map((entry, i) => ({
+        _type: "parkingEntryPoint",
+        _key: `${mall.slug}-entrance-${i}`,
+        ...entry,
+      })),
+      parkingExits: mall.parkingExits.map((exit, i) => ({
+        _type: "parkingExitPoint",
+        _key: `${mall.slug}-exit-${i}`,
+        ...exit,
+      })),
+      parkingZones: mall.parkingZones.map((zone, i) => ({
+        _type: "parkingZone",
+        _key: `${mall.slug}-zone-${i}`,
+        ...zone,
+      })),
+      parkingNotes: mall.parkingNotes,
+      byTrain: [
+        {
+          _type: "block",
+          _key: `${mall.slug}-by-train`,
+          style: "normal",
+          children: [{ _type: "span", _key: `${mall.slug}-by-train-span`, text: mall.byTrain }],
+        },
+      ],
+      byBus: [
+        {
+          _type: "block",
+          _key: `${mall.slug}-by-bus`,
+          style: "normal",
+          children: [{ _type: "span", _key: `${mall.slug}-by-bus-span`, text: mall.byBus }],
+        },
+      ],
+      rideHailing: [
+        {
+          _type: "block",
+          _key: `${mall.slug}-ride-hailing`,
+          style: "normal",
+          children: [{ _type: "span", _key: `${mall.slug}-ride-hailing-span`, text: mall.rideHailing }],
+        },
+      ],
+      mainAccessPoints: mall.mainAccessPoints,
       status: "Published",
     });
     mallIdBySlug.set(mall.slug, id);
@@ -157,8 +198,63 @@ async function seed() {
     console.log(`Seeded article: ${article.title}`);
   }
 
+  for (const [index, faq] of FAQS_SEED.entries()) {
+    const mallId = mallIdBySlug.get(faq.mallSlug);
+    if (!mallId) {
+      throw new Error(`No seeded mall found for slug "${faq.mallSlug}"`);
+    }
+
+    const id = `faq.${faq.mallSlug}.${index}`;
+    await writeClient.createOrReplace({
+      _id: id,
+      _type: "faq",
+      question: faq.question,
+      answer: [
+        {
+          _type: "block",
+          _key: `${id}-answer`,
+          style: "normal",
+          children: [{ _type: "span", _key: `${id}-answer-span`, text: faq.answer }],
+        },
+      ],
+      topicCategory: faq.topicCategory,
+      mall: { _type: "reference", _ref: mallId },
+      status: "Published",
+    });
+    console.log(`Seeded FAQ: ${faq.question}`);
+  }
+
+  for (const event of EVENTS_SEED) {
+    const mallId = mallIdBySlug.get(event.mallSlug);
+    if (!mallId) {
+      throw new Error(`No seeded mall found for slug "${event.mallSlug}"`);
+    }
+
+    const id = `event.${event.slug}`;
+    await writeClient.createOrReplace({
+      _id: id,
+      _type: "event",
+      name: event.name,
+      slug: { _type: "slug", current: event.slug },
+      mall: { _type: "reference", _ref: mallId },
+      startDatetime: event.startDatetime,
+      endDatetime: event.endDatetime ?? undefined,
+      description: [
+        {
+          _type: "block",
+          _key: `${event.slug}-description`,
+          style: "normal",
+          children: [{ _type: "span", _key: `${event.slug}-description-span`, text: event.description }],
+        },
+      ],
+      registrationEnabled: event.registrationEnabled,
+      status: "Published",
+    });
+    console.log(`Seeded event: ${event.name}`);
+  }
+
   console.log(
-    `Done. Seeded ${MALLS_SEED.length} malls, ${STORES_SEED.length} stores, and ${ARTICLES_SEED.length} articles.`
+    `Done. Seeded ${MALLS_SEED.length} malls, ${STORES_SEED.length} stores, ${ARTICLES_SEED.length} articles, ${FAQS_SEED.length} FAQs, and ${EVENTS_SEED.length} events.`
   );
 }
 
