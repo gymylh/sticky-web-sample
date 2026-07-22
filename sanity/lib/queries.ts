@@ -256,3 +256,69 @@ export async function getSearchResults(query: string): Promise<SearchResults> {
     ),
   };
 }
+
+export type Event = {
+  _id: string;
+  name: string;
+  slug: string;
+  mallName: string;
+  mallSlug: string;
+  startDatetime: string;
+  endDatetime: string | null;
+  description: PortableTextBlock[];
+  registrationEnabled: boolean;
+};
+
+const EVENT_PROJECTION = `{
+  "_id": _id,
+  name,
+  "slug": slug.current,
+  "mallName": mall->name,
+  "mallSlug": mall->slug.current,
+  startDatetime,
+  endDatetime,
+  description,
+  registrationEnabled
+}`;
+
+const GET_EVENTS_QUERY = `*[_type == "event" && status == "Published" && coalesce(endDatetime, startDatetime) >= now()] | order(startDatetime asc) ${EVENT_PROJECTION}`;
+
+const GET_EVENT_BY_SLUG_QUERY = `*[_type == "event" && status == "Published" && coalesce(endDatetime, startDatetime) >= now() && slug.current == $slug][0] ${EVENT_PROJECTION}`;
+
+export async function getEvents(): Promise<Event[]> {
+  return safeFetch<Event[]>(GET_EVENTS_QUERY, {}, []);
+}
+
+export async function getEventBySlug(slug: string): Promise<Event | null> {
+  return safeFetch<Event | null>(GET_EVENT_BY_SLUG_QUERY, { slug }, null);
+}
+
+export function getUpcomingEventsExcluding(
+  event: Pick<Event, "_id">,
+  all: Event[],
+  limit = 3
+): Event[] {
+  return all.filter((candidate) => candidate._id !== event._id).slice(0, limit);
+}
+
+export type Faq = {
+  _id: string;
+  question: string;
+  answer: PortableTextBlock[];
+  topicCategory: string;
+  mallSlug: string;
+};
+
+const FAQ_PROJECTION = `{
+  "_id": _id,
+  question,
+  answer,
+  topicCategory,
+  "mallSlug": mall->slug.current
+}`;
+
+const GET_FAQS_BY_MALL_QUERY = `*[_type == "faq" && status == "Published" && mall->slug.current == $slug] | order(topicCategory asc) ${FAQ_PROJECTION}`;
+
+export async function getFaqsByMall(slug: string): Promise<Faq[]> {
+  return safeFetch<Faq[]>(GET_FAQS_BY_MALL_QUERY, { slug }, []);
+}

@@ -13,7 +13,12 @@ import {
   getArticleBySlug,
   getRelatedArticles,
   getSearchResults,
+  getEvents,
+  getEventBySlug,
+  getUpcomingEventsExcluding,
+  getFaqsByMall,
   type Article,
+  type Event,
 } from "@/sanity/lib/queries";
 
 describe("Core Directories queries", () => {
@@ -213,5 +218,96 @@ describe("getSearchResults", () => {
     expect(results.malls).toHaveLength(1);
     expect(results.stores).toHaveLength(1);
     expect(results.articles).toHaveLength(1);
+  });
+});
+
+describe("Event queries", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+  });
+
+  it("getEvents returns the fetched event list", async () => {
+    const events = [{ _id: "1", name: "Holiday Bazaar" }];
+    fetchMock.mockResolvedValueOnce(events);
+    await expect(getEvents()).resolves.toEqual(events);
+  });
+
+  it("getEvents falls back to an empty array when the fetch fails", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("network down"));
+    await expect(getEvents()).resolves.toEqual([]);
+  });
+
+  it("getEventBySlug passes the slug as a query param and returns the match", async () => {
+    const ev = { _id: "1", name: "Holiday Bazaar", slug: "holiday-bazaar" };
+    fetchMock.mockResolvedValueOnce(ev);
+    await expect(getEventBySlug("holiday-bazaar")).resolves.toEqual(ev);
+    expect(fetchMock).toHaveBeenCalledWith(expect.any(String), {
+      slug: "holiday-bazaar",
+    });
+  });
+
+  it("getEventBySlug falls back to null when no event matches", async () => {
+    fetchMock.mockResolvedValueOnce(null);
+    await expect(getEventBySlug("nope")).resolves.toBeNull();
+  });
+
+  it("getEvents filters for events that have not ended, via coalesce(endDatetime, startDatetime)", async () => {
+    fetchMock.mockResolvedValueOnce([]);
+    await getEvents();
+    const query = fetchMock.mock.calls[0][0] as string;
+    expect(query).toContain("coalesce(endDatetime, startDatetime) >= now()");
+  });
+});
+
+describe("getUpcomingEventsExcluding", () => {
+  function makeEvent(overrides: Partial<Event>): Event {
+    return {
+      _id: "id",
+      name: "name",
+      slug: "slug",
+      mallName: "Glorietta",
+      mallSlug: "glorietta",
+      startDatetime: "2026-08-01T09:00:00Z",
+      endDatetime: null,
+      description: [],
+      registrationEnabled: false,
+      ...overrides,
+    };
+  }
+
+  it("excludes the current event", () => {
+    const current = makeEvent({ _id: "1" });
+    const other = makeEvent({ _id: "2" });
+    const result = getUpcomingEventsExcluding(current, [current, other]);
+    expect(result.map((e) => e._id)).toEqual(["2"]);
+  });
+
+  it("caps results at the given limit", () => {
+    const current = makeEvent({ _id: "1" });
+    const others = Array.from({ length: 5 }, (_, i) =>
+      makeEvent({ _id: `${i + 2}` })
+    );
+    const result = getUpcomingEventsExcluding(current, [current, ...others], 3);
+    expect(result).toHaveLength(3);
+  });
+});
+
+describe("FAQ queries", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+  });
+
+  it("getFaqsByMall passes the slug as a query param and returns the match", async () => {
+    const faqs = [{ _id: "1", question: "Is parking free?" }];
+    fetchMock.mockResolvedValueOnce(faqs);
+    await expect(getFaqsByMall("glorietta")).resolves.toEqual(faqs);
+    expect(fetchMock).toHaveBeenCalledWith(expect.any(String), {
+      slug: "glorietta",
+    });
+  });
+
+  it("getFaqsByMall falls back to an empty array when the fetch fails", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("network down"));
+    await expect(getFaqsByMall("glorietta")).resolves.toEqual([]);
   });
 });
