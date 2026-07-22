@@ -7,8 +7,11 @@ vi.mock("@/sanity/lib/queries", () => ({
   getMalls: (...args: unknown[]) => getMallsMock(...args),
 }));
 
+const redirectMock = vi.fn((path: string) => {
+  throw new Error("NEXT_REDIRECT");
+});
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  redirect: (path: string) => redirectMock(path),
 }));
 
 import PlanYourVisitPage from "@/app/(site)/plan-your-visit/page";
@@ -21,29 +24,14 @@ const MALLS: Pick<Mall, "slug" | "name">[] = [
 describe("PlanYourVisitPage", () => {
   beforeEach(() => {
     getMallsMock.mockReset();
+    redirectMock.mockClear();
   });
 
-  it("renders the intro, four topic tiles, and the mall switcher defaulted to the first mall", async () => {
+  it("redirects to the first mall's Plan Your Visit page", async () => {
     getMallsMock.mockResolvedValueOnce(MALLS);
 
-    const page = await PlanYourVisitPage();
-    render(page);
-
-    expect(screen.getByText(/Everything You Need Before You Go/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /FAQs/ })).toHaveAttribute(
-      "href",
-      "/faqs/glorietta"
-    );
-    expect(screen.getByRole("link", { name: /Parking/ })).toHaveAttribute(
-      "href",
-      "/parking/glorietta"
-    );
-    expect(screen.getByRole("link", { name: /Getting Here/ })).toHaveAttribute(
-      "href",
-      "/getting-here/glorietta"
-    );
-    expect(screen.getByText("Coming soon")).toBeInTheDocument();
-    expect(screen.getByLabelText("Switch mall")).toBeInTheDocument();
+    await expect(PlanYourVisitPage()).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirectMock).toHaveBeenCalledWith("/plan-your-visit/glorietta");
   });
 
   it("renders an empty state when no malls are published", async () => {

@@ -34,6 +34,7 @@ export default async function MallPage({
   const mallStores = stores.filter((store) => store.mallSlug === slug);
   const mallEvents: EventPreview[] = events
     .filter((event) => event.mallSlug === slug)
+    .slice(0, 3)
     .map((event) => ({
       slug: event.slug,
       name: event.name,
