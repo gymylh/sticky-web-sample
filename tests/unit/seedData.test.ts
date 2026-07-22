@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MALLS_SEED, STORES_SEED, ARTICLES_SEED, FAQS_SEED, EVENTS_SEED } from "@/scripts/seed-data";
+import { MALLS_SEED, STORES_SEED, ARTICLES_SEED, FAQS_SEED, EVENTS_SEED, FORM_ROUTING_SEED } from "@/scripts/seed-data";
 
 const VALID_CATEGORIES = [
   "Dining",
@@ -175,5 +175,29 @@ describe("Event seed data", () => {
     const disabled = EVENTS_SEED.filter((event) => !event.registrationEnabled);
     expect(enabled.length).toBeGreaterThan(0);
     expect(disabled.length).toBeGreaterThan(0);
+  });
+});
+
+const VALID_FORM_TYPES = ["Careers", "Leasing", "Space at One Ayala"] as const;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+describe("Form routing seed data", () => {
+  it("defines exactly one routing config per form type", () => {
+    expect(FORM_ROUTING_SEED).toHaveLength(3);
+    const types = FORM_ROUTING_SEED.map((r) => r.formType);
+    expect(new Set(types)).toEqual(new Set(VALID_FORM_TYPES));
+  });
+
+  it("gives every config a valid nominated email", () => {
+    for (const routing of FORM_ROUTING_SEED) {
+      expect(routing.nominatedEmail).toMatch(EMAIL_PATTERN);
+    }
+  });
+
+  it("enables SmartSheet only for Space at One Ayala", () => {
+    for (const routing of FORM_ROUTING_SEED) {
+      const expected = routing.formType === "Space at One Ayala";
+      expect(routing.smartsheetIntegration).toBe(expected);
+    }
   });
 });

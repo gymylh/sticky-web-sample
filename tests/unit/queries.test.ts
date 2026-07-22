@@ -17,6 +17,7 @@ import {
   getEventBySlug,
   getUpcomingEventsExcluding,
   getFaqsByMall,
+  getFormRouting,
   type Article,
   type Event,
 } from "@/sanity/lib/queries";
@@ -309,5 +310,34 @@ describe("FAQ queries", () => {
   it("getFaqsByMall falls back to an empty array when the fetch fails", async () => {
     fetchMock.mockRejectedValueOnce(new Error("network down"));
     await expect(getFaqsByMall("glorietta")).resolves.toEqual([]);
+  });
+});
+
+describe("getFormRouting", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+  });
+
+  it("passes the form type as a query param and returns the match", async () => {
+    const routing = {
+      formType: "Careers",
+      nominatedEmail: "talent@ayalamalls.example",
+      smartsheetIntegration: false,
+    };
+    fetchMock.mockResolvedValueOnce(routing);
+    await expect(getFormRouting("Careers")).resolves.toEqual(routing);
+    expect(fetchMock).toHaveBeenCalledWith(expect.any(String), {
+      formType: "Careers",
+    });
+  });
+
+  it("falls back to null when no routing config matches", async () => {
+    fetchMock.mockResolvedValueOnce(null);
+    await expect(getFormRouting("Leasing")).resolves.toBeNull();
+  });
+
+  it("falls back to null when the fetch fails", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("network down"));
+    await expect(getFormRouting("Space at One Ayala")).resolves.toBeNull();
   });
 });

@@ -402,3 +402,15 @@ export const EVENTS_SEED: EventSeed[] = MALLS_SEED.flatMap((mall, mallIndex) => 
     registrationEnabled: mallIndex % 2 !== 0,
   },
 ]);
+
+export type FormRoutingSeed = {
+  formType: "Careers" | "Leasing" | "Space at One Ayala";
+  nominatedEmail: string;
+  smartsheetIntegration: boolean;
+};
+
+export const FORM_ROUTING_SEED: FormRoutingSeed[] = [
+  { formType: "Careers", nominatedEmail: "talent@ayalamalls.example", smartsheetIntegration: false },
+  { formType: "Leasing", nominatedEmail: "leasing@ayalamalls.example", smartsheetIntegration: false },
+  { formType: "Space at One Ayala", nominatedEmail: "commercial@ayalamalls.example", smartsheetIntegration: true },
+];

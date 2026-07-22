@@ -2,7 +2,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { createClient } from "@sanity/client";
-import { MALLS_SEED, STORES_SEED, ARTICLES_SEED, FAQS_SEED, EVENTS_SEED } from "./seed-data";
+import { MALLS_SEED, STORES_SEED, ARTICLES_SEED, FAQS_SEED, EVENTS_SEED, FORM_ROUTING_SEED } from "./seed-data";
 
 function loadEnvLocal() {
   const envPath = resolve(process.cwd(), ".env.local");
@@ -253,8 +253,20 @@ async function seed() {
     console.log(`Seeded event: ${event.name}`);
   }
 
+  for (const routing of FORM_ROUTING_SEED) {
+    const id = `formRouting.${routing.formType.toLowerCase().replace(/\s+/g, "-")}`;
+    await writeClient.createOrReplace({
+      _id: id,
+      _type: "formRouting",
+      formType: routing.formType,
+      nominatedEmail: routing.nominatedEmail,
+      smartsheetIntegration: routing.smartsheetIntegration,
+    });
+    console.log(`Seeded form routing: ${routing.formType}`);
+  }
+
   console.log(
-    `Done. Seeded ${MALLS_SEED.length} malls, ${STORES_SEED.length} stores, ${ARTICLES_SEED.length} articles, ${FAQS_SEED.length} FAQs, and ${EVENTS_SEED.length} events.`
+    `Done. Seeded ${MALLS_SEED.length} malls, ${STORES_SEED.length} stores, ${ARTICLES_SEED.length} articles, ${FAQS_SEED.length} FAQs, ${EVENTS_SEED.length} events, and ${FORM_ROUTING_SEED.length} form routing configs.`
   );
 }
 

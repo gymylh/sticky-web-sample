@@ -322,3 +322,21 @@ const GET_FAQS_BY_MALL_QUERY = `*[_type == "faq" && status == "Published" && mal
 export async function getFaqsByMall(slug: string): Promise<Faq[]> {
   return safeFetch<Faq[]>(GET_FAQS_BY_MALL_QUERY, { slug }, []);
 }
+
+export type FormType = "Careers" | "Leasing" | "Space at One Ayala";
+
+export type FormRouting = {
+  formType: FormType;
+  nominatedEmail: string;
+  smartsheetIntegration: boolean;
+};
+
+const GET_FORM_ROUTING_QUERY = `*[_type == "formRouting" && formType == $formType][0]{
+  formType,
+  nominatedEmail,
+  smartsheetIntegration
+}`;
+
+export async function getFormRouting(formType: FormType): Promise<FormRouting | null> {
+  return safeFetch<FormRouting | null>(GET_FORM_ROUTING_QUERY, { formType }, null);
+}

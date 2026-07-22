@@ -5,7 +5,8 @@ import { store } from "./store";
 import { article } from "./article";
 import { event } from "./event";
 import { faq } from "./faq";
+import { formRouting } from "./formRouting";
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [siteSettings, mall, store, article, event, faq],
+  types: [siteSettings, mall, store, article, event, faq, formRouting],
 };
