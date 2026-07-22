@@ -27,10 +27,12 @@ This is the largest sub-project by FR count (5, vs. 2-3 for prior sub-projects) 
 | FAQ search | Client-side keyword filter across question + answer text, grouped by `topicCategory` | Matches FR-ALMI-009's explicit "client-side, no server round-trip" validation rule — same precedent as Search Results ranking and Stores Directory filtering. |
 | Events mall filter | Client-side filter synced to URL query (`?mall=`), same as `StoresDirectoryClient` | Consistent existing pattern; also makes filtered views linkable. |
 | Seed volume | 5 FAQs/mall (25 total), 3 events/mall (15 total, mix of upcoming/past), parking/getting-here fields filled for all 5 existing malls | "Small realistic set" precedent from prior sub-projects; past events included specifically to exercise the 404/exclusion rule, not just the happy path. |
+| Home's `EventsStrip` | Wired to `getEvents()`, same as Articles + Search wired `ArticlesStrip` to `getArticles()` | `app/(site)/page.tsx` currently hardcodes `UPCOMING_EVENTS: EventPreview[] = []` with a comment stating this is stubbed "until sub-project 4" — this is that sub-project. |
+| Mall Page's `MallEventsPreview` | Wired to real per-mall upcoming events (filtered from `getEvents()` by `mallSlug`), keeping its existing empty-state copy when there are none | Same precedent — Core Directories' Out-of-Scope section explicitly deferred this to "sub-project 4". |
 
 ## Scope of This Phase
 
-Covers FR-ALMI-007, FR-ALMI-008, FR-ALMI-009, FR-ALMI-010, FR-ALMI-011. Replaces the Foundation-era `/plan-your-visit` and `/events` stub pages with real implementations; adds `/faqs/[slug]`, `/parking/[slug]`, `/getting-here/[slug]`, `/events/[slug]`. Search (FR-ALMI-012) is not extended to include Events/FAQs result groups in this phase — that was explicitly deferred to "when sub-project 4 ships" by the Articles + Search spec, and is called out as a small follow-on below, not silently dropped. Careers, Leasing, Space at One Ayala, form routing, content migration, deployment, analytics, and real MappedIn/Google Maps integration remain out of scope.
+Covers FR-ALMI-007, FR-ALMI-008, FR-ALMI-009, FR-ALMI-010, FR-ALMI-011. Replaces the Foundation-era `/plan-your-visit` and `/events` stub pages with real implementations; adds `/faqs/[slug]`, `/parking/[slug]`, `/getting-here/[slug]`, `/events/[slug]`. Also completes the Home page's Events strip (FR-ALMI-001) and the Mall Page's "Happening at [Mall]" section (FR-ALMI-004), both of which were explicitly left in their empty-state stub form pending this sub-project. Search (FR-ALMI-012) is not extended to include Events/FAQs result groups in this phase — that was explicitly deferred to "when sub-project 4 ships" by the Articles + Search spec, and is called out as a small follow-on below, not silently dropped. Careers, Leasing, Space at One Ayala, form routing, content migration, deployment, analytics, and real MappedIn/Google Maps integration remain out of scope.
 
 ## Content Seeding
 
@@ -68,6 +70,8 @@ Extends the existing seed script:
   - `components/getting-here/TransportSection.tsx`, `components/getting-here/MapPlaceholder.tsx` (address/coordinates text + "map coming soon" note).
   - `components/events/EventCard.tsx`, `components/events/EventsListingClient.tsx` (mall filter, URL-synced via `useSearchParams`/`router.push`, empty state), `components/events/MoreEvents.tsx`.
   - `components/mall-page/MallSwitcher.tsx` updated in place: accepts `basePath` prop (defaults to `/malls`), navigates via `router.push(`${basePath}/${slug}`)`. Existing callers (`/malls/[slug]`) pass no prop and are unaffected.
+  - `app/(site)/page.tsx` updated in place: replaces the hardcoded `UPCOMING_EVENTS = []` with `getEvents()` results mapped to `EventPreview`. `EventsStrip` itself is unchanged (already accepts this prop shape).
+  - `components/mall-page/MallEventsPreview.tsx` updated in place: accepts an `events: EventPreview[]` prop; renders up to 3 upcoming events for the mall or its existing empty-state copy if none. `app/(site)/malls/[slug]/page.tsx` passes `getEvents()` filtered to the current mall slug.
 
 ## Data Flow
 
@@ -109,3 +113,7 @@ Unchanged from prior sub-projects: only `page.tsx` files call `sanity/lib/querie
 ## Out of Scope for This Phase
 
 Search result groups for Events/FAQs (existing content types, deferred extension per above), Careers, Leasing, Space at One Ayala, form routing, real Google Maps/Mapbox integration, real MappedIn integration, event registration (receipt upload, digital pass, wallet integration — explicitly Phase 2), content migration, deployment, analytics.
+
+## Correction Note
+
+An earlier draft of this spec omitted wiring Home's `EventsStrip` and Mall Page's `MallEventsPreview` to real event data, even though both were explicitly left as empty-state stubs pending this exact sub-project (see `app/(site)/page.tsx`'s existing comment and Core Directories' Out-of-Scope section). Added to the Decisions table and Architecture/Components sections above before planning began.
