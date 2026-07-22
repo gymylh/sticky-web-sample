@@ -5,11 +5,13 @@ import type { Mall, Store } from "@/sanity/lib/queries";
 const getMallBySlugMock = vi.fn();
 const getMallsMock = vi.fn();
 const getStoresMock = vi.fn();
+const getEventsMock = vi.fn();
 
 vi.mock("@/sanity/lib/queries", () => ({
   getMallBySlug: (...args: unknown[]) => getMallBySlugMock(...args),
   getMalls: (...args: unknown[]) => getMallsMock(...args),
   getStores: (...args: unknown[]) => getStoresMock(...args),
+  getEvents: (...args: unknown[]) => getEventsMock(...args),
 }));
 
 const notFoundMock = vi.fn(() => {
@@ -64,12 +66,14 @@ describe("MallPage", () => {
     getMallBySlugMock.mockReset();
     getMallsMock.mockReset();
     getStoresMock.mockReset();
+    getEventsMock.mockReset();
   });
 
   it("renders the mall's essentials, quick facts, and stores preview", async () => {
     getMallBySlugMock.mockResolvedValueOnce(GLORIETTA);
     getMallsMock.mockResolvedValueOnce([GLORIETTA]);
     getStoresMock.mockResolvedValueOnce(STORES);
+    getEventsMock.mockResolvedValueOnce([]);
 
     const page = await MallPage({
       params: Promise.resolve({ slug: "glorietta" }),
@@ -89,6 +93,7 @@ describe("MallPage", () => {
     getMallBySlugMock.mockResolvedValueOnce(GLORIETTA);
     getMallsMock.mockResolvedValueOnce([GLORIETTA]);
     getStoresMock.mockResolvedValueOnce([]);
+    getEventsMock.mockResolvedValueOnce([]);
 
     const page = await MallPage({
       params: Promise.resolve({ slug: "glorietta" }),
@@ -105,5 +110,32 @@ describe("MallPage", () => {
     await expect(
       MallPage({ params: Promise.resolve({ slug: "nonexistent" }) })
     ).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("shows real upcoming events for this mall in the events preview", async () => {
+    getMallBySlugMock.mockResolvedValueOnce(GLORIETTA);
+    getMallsMock.mockResolvedValueOnce([GLORIETTA]);
+    getStoresMock.mockResolvedValueOnce(STORES);
+    getEventsMock.mockResolvedValueOnce([
+      {
+        _id: "1",
+        name: "Glorietta Summer Bazaar",
+        slug: "glorietta-summer-bazaar",
+        mallName: "Glorietta",
+        mallSlug: "glorietta",
+        startDatetime: "2026-08-10T10:00:00Z",
+        endDatetime: null,
+        description: [],
+        registrationEnabled: false,
+      },
+    ]);
+
+    const page = await MallPage({
+      params: Promise.resolve({ slug: "glorietta" }),
+    });
+    render(page);
+
+    expect(screen.getByText("Glorietta Summer Bazaar")).toBeInTheDocument();
+    expect(screen.queryByTestId("mall-events-empty-state")).not.toBeInTheDocument();
   });
 });

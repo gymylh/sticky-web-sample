@@ -5,19 +5,24 @@ import {
   type ArticlePreview,
 } from "@/components/home/ArticlesStrip";
 import { EventsStrip, type EventPreview } from "@/components/home/EventsStrip";
-import { getArticles } from "@/sanity/lib/queries";
+import { getArticles, getEvents } from "@/sanity/lib/queries";
 import { renderPlainText } from "@/components/shared/PortableText";
-
-// Event content type doesn't exist yet (sub-project 4).
-// Home renders the documented empty state (FR-ALMI-001 A2) until then.
-const UPCOMING_EVENTS: EventPreview[] = [];
+import { formatEventDate } from "@/components/shared/formatDate";
 
 export default async function HomePage() {
-  const articles = await getArticles();
+  const [articles, events] = await Promise.all([getArticles(), getEvents()]);
+
   const featuredArticles: ArticlePreview[] = articles.slice(0, 3).map((article) => ({
     slug: article.slug,
     title: article.title,
     excerpt: renderPlainText(article.shortAnswer),
+  }));
+
+  const upcomingEvents: EventPreview[] = events.slice(0, 3).map((event) => ({
+    slug: event.slug,
+    name: event.name,
+    mallName: event.mallName,
+    startDate: formatEventDate(event.startDatetime),
   }));
 
   return (
@@ -25,7 +30,7 @@ export default async function HomePage() {
       <Hero />
       <QuickAccessTiles />
       <ArticlesStrip articles={featuredArticles} />
-      <EventsStrip events={UPCOMING_EVENTS} />
+      <EventsStrip events={upcomingEvents} />
     </>
   );
 }

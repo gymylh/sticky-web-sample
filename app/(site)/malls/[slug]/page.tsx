@@ -1,10 +1,13 @@
 import { notFound } from "next/navigation";
-import { getMallBySlug, getMalls, getStores } from "@/sanity/lib/queries";
+import { getMallBySlug, getMalls, getStores, getEvents } from "@/sanity/lib/queries";
 import { MallEssentials } from "@/components/mall-page/MallEssentials";
 import { MallQuickFacts } from "@/components/mall-page/MallQuickFacts";
 import { MallStoresPreview } from "@/components/mall-page/MallStoresPreview";
 import { MallEventsPreview } from "@/components/mall-page/MallEventsPreview";
 import { MallSwitcher } from "@/components/mall-page/MallSwitcher";
+import { toJsonLdScript } from "@/components/shared/jsonLd";
+import { formatEventDate } from "@/components/shared/formatDate";
+import type { EventPreview } from "@/components/home/EventsStrip";
 
 export async function generateStaticParams() {
   const malls = await getMalls();
@@ -23,8 +26,20 @@ export default async function MallPage({
     notFound();
   }
 
-  const [malls, stores] = await Promise.all([getMalls(), getStores()]);
+  const [malls, stores, events] = await Promise.all([
+    getMalls(),
+    getStores(),
+    getEvents(),
+  ]);
   const mallStores = stores.filter((store) => store.mallSlug === slug);
+  const mallEvents: EventPreview[] = events
+    .filter((event) => event.mallSlug === slug)
+    .map((event) => ({
+      slug: event.slug,
+      name: event.name,
+      mallName: event.mallName,
+      startDate: formatEventDate(event.startDatetime),
+    }));
 
   const placeJsonLd = {
     "@context": "https://schema.org",
@@ -49,13 +64,13 @@ export default async function MallPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(placeJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLdScript(placeJsonLd) }}
       />
       <MallSwitcher malls={malls} currentSlug={slug} />
       <MallEssentials mall={mall} />
       <MallQuickFacts mall={mall} />
       <MallStoresPreview mallSlug={slug} stores={mallStores} />
-      <MallEventsPreview mallName={mall.name} />
+      <MallEventsPreview mallName={mall.name} events={mallEvents} />
     </>
   );
 }
