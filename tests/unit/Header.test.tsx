@@ -59,4 +59,27 @@ describe("Header", () => {
       screen.queryByRole("navigation", { name: "Mobile" })
     ).not.toBeInTheDocument();
   });
+
+  it("toggles the inline search form on the search button click", () => {
+    render(<Header logoText="Ayala Malls" navLinks={navLinks} />);
+    expect(screen.queryByRole("search")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open search" }));
+    expect(screen.getByRole("search")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("Ask a question about Ayala Malls")
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Close search" }));
+    expect(screen.queryByRole("search")).not.toBeInTheDocument();
+  });
+
+  it("submits the header search form to /search via GET", () => {
+    render(<Header logoText="Ayala Malls" navLinks={navLinks} />);
+    fireEvent.click(screen.getByRole("button", { name: "Open search" }));
+
+    const form = screen.getByRole("search");
+    expect(form).toHaveAttribute("action", "/search");
+    expect(form).toHaveAttribute("method", "GET");
+  });
 });

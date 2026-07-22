@@ -17,6 +17,7 @@ export function Header({ logoText, navLinks }: HeaderProps) {
   const isHomePage = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     if (!isHomePage) return;
@@ -59,17 +60,56 @@ export function Header({ logoText, navLinks }: HeaderProps) {
           ))}
         </nav>
 
-        <button
-          type="button"
-          className="md:hidden"
-          aria-expanded={drawerOpen}
-          aria-controls="mobile-nav-drawer"
-          aria-label={drawerOpen ? "Close menu" : "Open menu"}
-          onClick={() => setDrawerOpen((open) => !open)}
-        >
-          {drawerOpen ? "Close" : "Menu"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-expanded={searchOpen}
+            aria-controls="header-search-form"
+            aria-label={searchOpen ? "Close search" : "Open search"}
+            onClick={() => setSearchOpen((open) => !open)}
+          >
+            {searchOpen ? "Close search" : "Open search"}
+          </button>
+
+          <button
+            type="button"
+            className="md:hidden"
+            aria-expanded={drawerOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={drawerOpen ? "Close menu" : "Open menu"}
+            onClick={() => setDrawerOpen((open) => !open)}
+          >
+            {drawerOpen ? "Close" : "Menu"}
+          </button>
+        </div>
       </div>
+
+      {searchOpen && (
+        <form
+          id="header-search-form"
+          action="/search"
+          method="GET"
+          role="search"
+          className="border-t border-slate-200 bg-white px-4 py-3 text-slate-900"
+        >
+          <label htmlFor="header-search-input" className="sr-only">
+            Ask a question about Ayala Malls
+          </label>
+          <input
+            id="header-search-input"
+            name="q"
+            type="search"
+            placeholder="Ask a full question, e.g. What are the parking guidelines at Ayala Malls Manila Bay?"
+            className="w-full rounded-md border border-slate-300 px-3 py-2"
+          />
+          <button
+            type="submit"
+            className="mt-2 rounded-md bg-slate-900 px-3 py-2 text-sm text-white"
+          >
+            Search
+          </button>
+        </form>
+      )}
 
       {drawerOpen && (
         <nav
