@@ -1,5 +1,5 @@
 /* @vitest-environment node */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const { existsSyncMock, readFileMock, writeFileMock, mkdirMock } = vi.hoisted(
   () => ({
@@ -36,6 +36,11 @@ describe("logSubmission", () => {
     readFileMock.mockReset();
     writeFileMock.mockReset();
     mkdirMock.mockReset();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("creates the submissions directory and file when neither exists", async () => {
