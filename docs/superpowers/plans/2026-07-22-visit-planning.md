@@ -3251,7 +3251,9 @@ test("plan your visit hub links to FAQs, Parking, and Getting Here for the defau
   await expect(page.getByText("Coming soon")).toBeVisible();
 
   await page.getByRole("link", { name: /FAQs/ }).click();
-  await expect(page).toHaveURL(/\/faqs\/glorietta$/);
+  // Malls are ordered alphabetically by name (getMalls() → order(name asc));
+  // "Ayala Malls Manila Bay" sorts before "Glorietta", so it's the default.
+  await expect(page).toHaveURL(/\/faqs\/ayala-malls-manila-bay$/);
   await expect(page.getByLabel("Switch mall")).toBeVisible();
 });
 
