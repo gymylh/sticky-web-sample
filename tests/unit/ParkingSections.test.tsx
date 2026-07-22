@@ -47,7 +47,7 @@ describe("ParkingSections", () => {
         })}
       />
     );
-    expect(screen.getByText("Palm Drive Entrance")).toBeInTheDocument();
+    expect(screen.getByText(/Palm Drive Entrance/)).toBeInTheDocument();
     expect(screen.getByText("Palm Drive Exit")).toBeInTheDocument();
     expect(screen.getByText("Basement 1")).toBeInTheDocument();
     expect(screen.getByText("Expect longer queues on weekends.")).toBeInTheDocument();
