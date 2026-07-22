@@ -7,6 +7,14 @@ export type MallSeed = {
   weekendHours: string;
   parkingSummary: string;
   geoCoordinates: { lat: number; lng: number };
+  parkingEntrances: { name: string; direction: string | null }[];
+  parkingExits: { name: string; direction: string | null }[];
+  parkingZones: { name: string; description: string }[];
+  parkingNotes: string[];
+  byTrain: string;
+  byBus: string;
+  rideHailing: string;
+  mainAccessPoints: string[];
 };
 
 export type StoreSeed = {
@@ -27,6 +35,23 @@ export const MALLS_SEED: MallSeed[] = [
     parkingSummary:
       "Basement and rooftop parking available, PHP 40 for the first 3 hours.",
     geoCoordinates: { lat: 14.5514, lng: 121.0244 },
+    parkingEntrances: [
+      { name: "Palm Drive Entrance", direction: "From Ayala Avenue" },
+      { name: "Makati Avenue Entrance", direction: "From Makati Avenue" },
+    ],
+    parkingExits: [{ name: "Palm Drive Exit", direction: "Toward Ayala Avenue" }],
+    parkingZones: [
+      { name: "Basement 1", description: "Reserved for cars, closest to the main wing." },
+      { name: "Rooftop", description: "Open-air, higher clearance for SUVs." },
+    ],
+    parkingNotes: [
+      "Expect longer queues on weekend evenings.",
+      "PWD, senior, and family bays are located near the Palm Drive entrance.",
+    ],
+    byTrain: "The nearest MRT station is Ayala Station, a 5-minute walk via the elevated walkway.",
+    byBus: "City buses along Ayala Avenue stop directly in front of the Palm Drive entrance.",
+    rideHailing: "Ride-hailing pickup and drop-off is available at the Makati Avenue entrance.",
+    mainAccessPoints: ["Palm Drive Entrance", "Makati Avenue Entrance"],
   },
   {
     slug: "greenbelt",
@@ -38,6 +63,23 @@ export const MALLS_SEED: MallSeed[] = [
     parkingSummary:
       "Multi-level parking across Greenbelt 1-5, PHP 50 for the first 3 hours.",
     geoCoordinates: { lat: 14.5537, lng: 121.0192 },
+    parkingEntrances: [
+      { name: "Greenbelt 3 Entrance", direction: "From Esperanza Street" },
+      { name: "Greenbelt 5 Entrance", direction: "From Legazpi Street" },
+    ],
+    parkingExits: [{ name: "Greenbelt 3 Exit", direction: "Toward Esperanza Street" }],
+    parkingZones: [
+      { name: "Greenbelt 3 Basement", description: "Multi-level, closest to the dining wing." },
+      { name: "Greenbelt 5 Podium", description: "Open-air deck above the retail wing." },
+    ],
+    parkingNotes: [
+      "Validation is available at select Greenbelt 5 boutiques.",
+      "PWD, senior, and family bays are located at the Greenbelt 3 basement level.",
+    ],
+    byTrain: "The nearest MRT station is Ayala Station, roughly a 10-minute walk through Ayala Triangle Gardens.",
+    byBus: "City buses along Ayala Avenue stop a short walk from the Greenbelt 3 entrance.",
+    rideHailing: "Ride-hailing pickup and drop-off is available at the Greenbelt 5 entrance.",
+    mainAccessPoints: ["Greenbelt 3 Entrance", "Greenbelt 5 Entrance"],
   },
   {
     slug: "trinoma",
@@ -48,6 +90,23 @@ export const MALLS_SEED: MallSeed[] = [
     weekendHours: "10:00 AM – 10:00 PM",
     parkingSummary: "Covered multi-level parking, PHP 40 for the first 3 hours.",
     geoCoordinates: { lat: 14.6547, lng: 121.0322 },
+    parkingEntrances: [
+      { name: "North Wing Entrance", direction: "From EDSA" },
+      { name: "South Wing Entrance", direction: "From Mindanao Avenue" },
+    ],
+    parkingExits: [{ name: "North Wing Exit", direction: "Toward EDSA" }],
+    parkingZones: [
+      { name: "Level P1", description: "Covered, nearest the North Wing entrance." },
+      { name: "Level P2", description: "Covered, nearest the South Wing entrance." },
+    ],
+    parkingNotes: [
+      "The lot fills up quickly on weekends — early arrival is recommended.",
+      "PWD, senior, and family bays are located near the North Wing entrance.",
+    ],
+    byTrain: "TriNoma is directly connected to MRT North Avenue Station via a covered walkway.",
+    byBus: "Several city bus routes along EDSA stop directly in front of the mall's main entrance.",
+    rideHailing: "Ride-hailing pickup and drop-off is available at the South Wing entrance.",
+    mainAccessPoints: ["North Wing Entrance", "South Wing Entrance"],
   },
   {
     slug: "up-town-center",
@@ -58,6 +117,20 @@ export const MALLS_SEED: MallSeed[] = [
     weekendHours: "10:00 AM – 11:00 PM",
     parkingSummary: "Open-air and covered parking, PHP 30 for the first 3 hours.",
     geoCoordinates: { lat: 14.6548, lng: 121.0645 },
+    parkingEntrances: [{ name: "Katipunan Entrance", direction: "From Katipunan Avenue" }],
+    parkingExits: [{ name: "Katipunan Exit", direction: "Toward Katipunan Avenue" }],
+    parkingZones: [
+      { name: "Open-air Lot", description: "Ground level, closest to the Katipunan entrance." },
+      { name: "Covered Deck", description: "Upper level, sheltered from weather." },
+    ],
+    parkingNotes: [
+      "The lot tends to fill up quickly on weekends — early arrival is recommended.",
+      "PWD, senior, and family bays are located at the Katipunan entrance.",
+    ],
+    byTrain: "The nearest rail option is LRT2 Katipunan Station, a short ride or long walk away.",
+    byBus: "City buses along Katipunan Avenue stop directly in front of the mall.",
+    rideHailing: "Ride-hailing pickup and drop-off is available at the Katipunan entrance.",
+    mainAccessPoints: ["Katipunan Entrance"],
   },
   {
     slug: "ayala-malls-manila-bay",
@@ -68,6 +141,23 @@ export const MALLS_SEED: MallSeed[] = [
     weekendHours: "10:00 AM – 10:00 PM",
     parkingSummary: "Ample on-site parking, PHP 40 for the first 3 hours.",
     geoCoordinates: { lat: 14.5241, lng: 120.9878 },
+    parkingEntrances: [
+      { name: "Seaside Boulevard Entrance", direction: "From Seaside Boulevard" },
+      { name: "Macapagal Avenue Entrance", direction: "From Macapagal Avenue" },
+    ],
+    parkingExits: [{ name: "Seaside Boulevard Exit", direction: "Toward Seaside Boulevard" }],
+    parkingZones: [
+      { name: "Ground Level Lot", description: "Ample on-site parking near the main entrance." },
+      { name: "Covered Deck", description: "Sheltered parking, closest to the cinema wing." },
+    ],
+    parkingNotes: [
+      "Expect heavier traffic on weekends and during events at the adjacent arena.",
+      "PWD, senior, and family bays are located at the Seaside Boulevard entrance.",
+    ],
+    byTrain: "The nearest rail option is LRT1 Redemptorist-Aseana Station, a short ride away.",
+    byBus: "City buses along Macapagal Avenue stop directly in front of the mall's main entrance.",
+    rideHailing: "Ride-hailing pickup and drop-off is available at the Macapagal Avenue entrance.",
+    mainAccessPoints: ["Seaside Boulevard Entrance", "Macapagal Avenue Entrance"],
   },
 ];
 
@@ -225,3 +315,90 @@ export const ARTICLES_SEED: ArticleSeed[] = [
     publishedAt: "2026-07-21T09:00:00Z",
   },
 ];
+
+export type FaqSeed = {
+  question: string;
+  answer: string;
+  topicCategory:
+    | "Parking"
+    | "Hours"
+    | "Accessibility"
+    | "Events"
+    | "Transport"
+    | "Services"
+    | "Other";
+  mallSlug: string;
+};
+
+export const FAQS_SEED: FaqSeed[] = MALLS_SEED.flatMap((mall) => [
+  {
+    question: `Is parking available at ${mall.name}?`,
+    answer: mall.parkingSummary,
+    topicCategory: "Parking",
+    mallSlug: mall.slug,
+  },
+  {
+    question: `What are ${mall.name}'s weekday hours?`,
+    answer: `${mall.name} is open ${mall.weekdayHours} on weekdays.`,
+    topicCategory: "Hours",
+    mallSlug: mall.slug,
+  },
+  {
+    question: `What are ${mall.name}'s weekend hours?`,
+    answer: `${mall.name} is open ${mall.weekendHours} on weekends.`,
+    topicCategory: "Hours",
+    mallSlug: mall.slug,
+  },
+  {
+    question: `Are there PWD and family-friendly facilities at ${mall.name}?`,
+    answer: "Yes, PWD, senior, and family parking bays are available near the main entrance.",
+    topicCategory: "Accessibility",
+    mallSlug: mall.slug,
+  },
+  {
+    question: `How do I get to ${mall.name} by public transport?`,
+    answer: mall.byTrain,
+    topicCategory: "Transport",
+    mallSlug: mall.slug,
+  },
+]);
+
+export type EventSeed = {
+  slug: string;
+  name: string;
+  mallSlug: string;
+  startDatetime: string;
+  endDatetime: string | null;
+  description: string;
+  registrationEnabled: boolean;
+};
+
+export const EVENTS_SEED: EventSeed[] = MALLS_SEED.flatMap((mall, mallIndex) => [
+  {
+    slug: `${mall.slug}-summer-bazaar`,
+    name: `${mall.name} Summer Bazaar`,
+    mallSlug: mall.slug,
+    startDatetime: "2026-06-01T10:00:00Z",
+    endDatetime: "2026-06-01T20:00:00Z",
+    description: `A weekend bazaar featuring local vendors at ${mall.name}, held ${mall.location}.`,
+    registrationEnabled: false,
+  },
+  {
+    slug: `${mall.slug}-holiday-market`,
+    name: `${mall.name} Holiday Market`,
+    mallSlug: mall.slug,
+    startDatetime: `2026-08-${String(10 + mallIndex).padStart(2, "0")}T10:00:00Z`,
+    endDatetime: `2026-08-${String(10 + mallIndex).padStart(2, "0")}T20:00:00Z`,
+    description: `A holiday-themed market with gift vendors and live music at ${mall.name}.`,
+    registrationEnabled: mallIndex % 2 === 0,
+  },
+  {
+    slug: `${mall.slug}-food-fest`,
+    name: `${mall.name} Food Fest`,
+    mallSlug: mall.slug,
+    startDatetime: `2026-09-${String(5 + mallIndex).padStart(2, "0")}T11:00:00Z`,
+    endDatetime: `2026-09-${String(5 + mallIndex).padStart(2, "0")}T21:00:00Z`,
+    description: `A weekend food festival featuring dining tenants at ${mall.name}.`,
+    registrationEnabled: mallIndex % 2 !== 0,
+  },
+]);

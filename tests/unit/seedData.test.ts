@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MALLS_SEED, STORES_SEED, ARTICLES_SEED } from "@/scripts/seed-data";
+import { MALLS_SEED, STORES_SEED, ARTICLES_SEED, FAQS_SEED, EVENTS_SEED } from "@/scripts/seed-data";
 
 const VALID_CATEGORIES = [
   "Dining",
@@ -102,5 +102,78 @@ describe("article seed data", () => {
     for (const article of ARTICLES_SEED) {
       expect(article.body.length).toBeGreaterThan(0);
     }
+  });
+});
+
+const VALID_TOPIC_CATEGORIES = [
+  "Parking",
+  "Hours",
+  "Accessibility",
+  "Events",
+  "Transport",
+  "Services",
+  "Other",
+] as const;
+
+describe("FAQ seed data", () => {
+  it("defines exactly 25 FAQs, 5 per mall", () => {
+    expect(FAQS_SEED).toHaveLength(25);
+    for (const mall of MALLS_SEED) {
+      const count = FAQS_SEED.filter((faq) => faq.mallSlug === mall.slug).length;
+      expect(count).toBe(5);
+    }
+  });
+
+  it("references only existing malls", () => {
+    const mallSlugs = new Set(MALLS_SEED.map((mall) => mall.slug));
+    for (const faq of FAQS_SEED) {
+      expect(mallSlugs.has(faq.mallSlug)).toBe(true);
+    }
+  });
+
+  it("uses only the documented topic categories", () => {
+    for (const faq of FAQS_SEED) {
+      expect(VALID_TOPIC_CATEGORIES).toContain(faq.topicCategory);
+    }
+  });
+});
+
+describe("Event seed data", () => {
+  it("defines exactly 15 events, 3 per mall", () => {
+    expect(EVENTS_SEED).toHaveLength(15);
+    for (const mall of MALLS_SEED) {
+      const count = EVENTS_SEED.filter((event) => event.mallSlug === mall.slug).length;
+      expect(count).toBe(3);
+    }
+  });
+
+  it("gives every mall at least one past event and at least one upcoming event", () => {
+    const now = new Date("2026-07-22T00:00:00Z").getTime();
+    for (const mall of MALLS_SEED) {
+      const mallEvents = EVENTS_SEED.filter((event) => event.mallSlug === mall.slug);
+      const past = mallEvents.filter((event) => new Date(event.startDatetime).getTime() < now);
+      const upcoming = mallEvents.filter((event) => new Date(event.startDatetime).getTime() >= now);
+      expect(past.length).toBeGreaterThanOrEqual(1);
+      expect(upcoming.length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("references only existing malls", () => {
+    const mallSlugs = new Set(MALLS_SEED.map((mall) => mall.slug));
+    for (const event of EVENTS_SEED) {
+      expect(mallSlugs.has(event.mallSlug)).toBe(true);
+    }
+  });
+
+  it("has unique slugs", () => {
+    const slugs = EVENTS_SEED.map((event) => event.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it("sets registrationEnabled true on some events and false on others", () => {
+    const enabled = EVENTS_SEED.filter((event) => event.registrationEnabled);
+    const disabled = EVENTS_SEED.filter((event) => !event.registrationEnabled);
+    expect(enabled.length).toBeGreaterThan(0);
+    expect(disabled.length).toBeGreaterThan(0);
   });
 });
