@@ -2,7 +2,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { createClient } from "@sanity/client";
-import { MALLS_SEED, STORES_SEED } from "./seed-data";
+import { MALLS_SEED, STORES_SEED, ARTICLES_SEED } from "./seed-data";
 
 function loadEnvLocal() {
   const envPath = resolve(process.cwd(), ".env.local");
@@ -100,8 +100,65 @@ async function seed() {
     console.log(`Seeded store: ${store.name} (${store.mallSlug})`);
   }
 
+  for (const article of ARTICLES_SEED) {
+    const id = `article.${article.slug}`;
+    const relatedMalls = article.relatedMallSlug
+      ? [
+          {
+            _type: "reference" as const,
+            _ref: mallIdBySlug.get(article.relatedMallSlug),
+            _key: `${article.slug}-related-mall`,
+          },
+        ]
+      : [];
+
+    if (article.relatedMallSlug && !mallIdBySlug.get(article.relatedMallSlug)) {
+      throw new Error(
+        `No seeded mall found for slug "${article.relatedMallSlug}"`
+      );
+    }
+
+    await writeClient.createOrReplace({
+      _id: id,
+      _type: "article",
+      title: article.title,
+      slug: { _type: "slug", current: article.slug },
+      shortAnswer: [
+        {
+          _type: "block",
+          _key: `${article.slug}-short-answer`,
+          style: "normal",
+          children: [
+            {
+              _type: "span",
+              _key: `${article.slug}-short-answer-span`,
+              text: article.shortAnswer,
+            },
+          ],
+        },
+      ],
+      body: article.body.map((paragraph, index) => ({
+        _type: "block",
+        _key: `${article.slug}-body-${index}`,
+        style: "normal",
+        children: [
+          {
+            _type: "span",
+            _key: `${article.slug}-body-${index}-span`,
+            text: paragraph,
+          },
+        ],
+      })),
+      categoryTags: article.categoryTags,
+      relatedMalls,
+      publishedAt: article.publishedAt,
+      status: "Published",
+    });
+    console.log(`Seeded article: ${article.title}`);
+  }
+
   console.log(
-    `Done. Seeded ${MALLS_SEED.length} malls and ${STORES_SEED.length} stores.`
+    `Done. Seeded ${MALLS_SEED.length} malls, ${STORES_SEED.length} stores, and ${ARTICLES_SEED.length} articles.`
   );
 }
 
